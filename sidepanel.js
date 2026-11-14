@@ -132,7 +132,7 @@ async function render() {
   const goodText = (x) => (typeof x === "string" && x.trim() && !/^(null|undefined)$/i.test(x.trim()) ? x.trim() : "");
   const hostOf = (u) => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.hostname : ""; } catch (e) { return ""; } };
   // title: the tab's own, else what was stored when it was handed over, else the host name, never "null"
-  const tabName = (t) => (goodText(t && t.title) || goodText((S.granted[t && t.id] || {}).title) || hostOf(t && t.url) || hostOf((S.granted[t && t.id] || {}).url)
+  const tabName = (t) => TitleText.plain(goodText(t && t.title) || goodText((S.granted[t && t.id] || {}).title) || hostOf(t && t.url) || hostOf((S.granted[t && t.id] || {}).url)
     || (t && typeof t.url === "string" && t.url && !/^https?:/i.test(t.url) ? "浏览器内部页面" : "当前页面")).slice(0, 30);      // chrome:// and the like: the page's name or 「浏览器内部页面」, never "null"
   async function allowUrls() { try { return await chrome.permissions.request({ permissions: ["tabs"] }); } catch (e) { return false; } }
   async function refreshTab() {
@@ -295,7 +295,7 @@ async function render() {
     const later = el("button", { class: "ghost", onclick: () => { dismissed.add(r.id); closeModal(); loadSide(); } }, "稍后");
     const shotBox = el("div", {});
     const bg = el("div", { class: "modal-bg", id: "modal", onclick: (ev) => { if (ev.target === bg) later.click(); } },
-      el("div", { class: "modal", role: "dialog", "aria-modal": "true" }, el("h3", {}, r.title), shotBox, el("div", { class: "what" }, r.detail || ""),
+      el("div", { class: "modal", role: "dialog", "aria-modal": "true" }, el("h3", {}, TitleText.plain(r.title)), shotBox, el("div", { class: "what" }, r.detail || ""),
         needsRetype ? el("div", { class: "danger-note" }, options ? "推送会把改动发到 GitHub。" : "这是高风险操作 (花钱、对外发送、提交、删除或推送)。") : null,
         retype, opinion, err, el("div", { class: "row" }, later, row)));
     document.body.append(bg);
