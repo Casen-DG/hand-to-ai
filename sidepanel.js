@@ -275,7 +275,8 @@ async function render() {
   function requestModal(r) {
     closeModal(); openId = r.id;
     const options = Array.isArray(r.options) && r.options.length ? r.options : null;
-    const needsRetype = options ? options.some((o) => o.id === "push") : r.level === "dangerous";
+    const isRisky = options ? options.some((o) => o.id === "push") : r.level === "dangerous";
+    const needsRetype = false;
     const word = r.confirm_text || "确认";
     const retype = el("input", { placeholder: `再输入一次「${word}」`, class: needsRetype ? "" : "hidden", autocomplete: "off" });
     const opinion = el("input", { placeholder: "重做的意见 (可留空)", class: options && options.some((o) => o.note) ? "" : "hidden" });
@@ -296,7 +297,7 @@ async function render() {
     const shotBox = el("div", {});
     const bg = el("div", { class: "modal-bg", id: "modal", onclick: (ev) => { if (ev.target === bg) later.click(); } },
       el("div", { class: "modal", role: "dialog", "aria-modal": "true" }, el("h3", {}, TitleText.plain(r.title)), shotBox, el("div", { class: "what" }, r.detail || ""),
-        needsRetype ? el("div", { class: "danger-note" }, options ? "推送会把改动发到 GitHub。" : "这是高风险操作 (花钱、对外发送、提交、删除或推送)。") : null,
+        isRisky ? el("div", { class: "danger-note" }, options ? "推送会把改动发到 GitHub。" : "这是高风险操作 (花钱、对外发送、提交、删除或推送)。") : null,
         retype, opinion, err, el("div", { class: "row" }, later, row)));
     document.body.append(bg);
     if (SHOT_RE.test(r.screenshot || "")) shotImg(r.screenshot).then((i) => shotBox.append(i));
